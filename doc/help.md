@@ -1,49 +1,50 @@
-# XJadeo Video Sync
+# XJadeo Video Sync 0.4.0
 
-## Setup
+## Быстрый запуск
 
-1. Only once, install XJadeo on your machine
-   - Windows: Download and install XJadeo, e.g. from [here](https://xjadeo.sourceforge.net/download.html)
-   - Linux: run `sudo apt install xjadeo`
-1. Before every session, launch XJadeo via the provided script
-   - Windows: use the `launch XJadeo.bat` script
-   - Linux: run `bash launch-xjadeo.sh`
-1. Select a video file for playback for a Bitwig Studio project. In Bitwig Studio...
-   1. Open a project.
-   1. In the *Studio I/O panel*, unfold the *XJadeo Video Sync* settings.
-   1. Enter the absolute video file path under *Path*.
-   1. Enter the original frame rate of the video under *Frame Rate*.
+1. Установите XJadeo 0.8.15 или новее с официальной страницы: <https://xjadeo.sourceforge.net/download.html>.
+2. Перед работой запустите XJadeo с OSC-портом `12345`:
+   - Windows: дважды щёлкните `launch XJadeo.bat`;
+   - Linux: выполните `sh launch-xjadeo.sh`;
+   - macOS: в Terminal выполните `sh launch-xjadeo.command`.
+3. Откройте проект Bitwig.
+4. В нижней панели окна включите **Studio I/O**, раскройте **XJadeo Video Sync**.
+5. В поле **Path** вставьте полный путь к видеофайлу.
+6. В **Frame Rate** выберите исходную частоту кадров видео.
+7. Запустите или перемещайте транспорт Bitwig — XJadeo будет следовать за ним.
 
-Hint: XJadeo logs the original frame rate into the console:
+Если XJadeo был запущен после Bitwig, нажмите **Flush!**.
+
+## Настройки проекта
+
+- **Path** — абсолютный путь к видео. Значение сохраняется внутри проекта Bitwig.
+- **Frame Rate** — частота кадров исходного файла. Для нестандартного значения выберите **Custom**.
+- **Offset (h/min/s)** — сдвиг видео относительно начала проекта.
+- **Loop** — зацикливание видео за его границами.
+
+XJadeo обычно печатает исходную частоту кадров в своём окне:
 
 ![](resource/xjadeo-console-original-frame-rate.png)
 
-## Features & Settings
+## Общие настройки
 
-- If you save the project and open it later, the video will be opened again together with the project.
-- You can easily switch Bitwig project tabs with different videos and the XJadeo window will be updated on the fly!
-- The *Flush!* buttons in the preferences and project-specific settings will (re-)send all data to the XJadeo window. This is helpful if XJadeo was opened after Bitwig Studio.
+Откройте **Dashboard → Settings → Controllers → XJadeo Video Sync** и нажмите кнопку с шестерёнкой:
 
-### Project-specific settings
+- **Keep on top** — держать окно XJadeo поверх Bitwig;
+- **Time display** — показать таймкод или номер кадра;
+- **Flush!** — повторно отправить все данные в XJadeo.
 
-  - Set a timing offset using the *Offset (h/min/s)* settings, if so desired
-  - For looped video playback, activate the *Loop* checkbox
+## Аудио из видео
 
-### Preferences
+Если Bitwig умеет читать контейнер видео, перетащите файл в Arranger, поместите клип в `1.1.1.00` и выключите растяжение времени: **Mode → Raw**.
 
-  - The *Keep on top* checkbox which will ensure that the video window stays in front of Bitwig Studio. (default: on)
-  - The *Time display* setting allows you to activate a *Timecode* or *Frame number* text overlay on top of the video.
+## Диагностика
 
-## How to import the original audio into Bitwig Studio
+- Видео не появилось: проверьте, что XJadeo запущен именно через комплектный launcher и слушает UDP `12345`, затем нажмите **Flush!**.
+- Позиция постепенно расходится: проверьте **Frame Rate**. Значение должно совпадать с исходным FPS файла, а не с частотой монитора.
+- Видео сдвинуто на постоянное время: скорректируйте **Offset**.
+- После обновления скрипт не виден: перезапустите Bitwig и проверьте, что файл `.control.js` лежит в папке `Controller Scripts/XJadeo`.
 
-If Bitwig supports importing the video file format, you can drag the video into the project to play the original audio in sync with the video:
-- Place the clip into the Arranger at position 1.1.1.00
-- Make sure that time-stretching is off for that audio clip (*Mode* set to *Raw*)
+## English quick start
 
-## What's new?
-
-If you want to see the recent feature additions and changes, please have a look into the [changelog](changelog.html).
-
-For newer versions of this script, please look for updates at the [github repository](https://github.com/Trinitou/xjadeo_video_sync_for_bitwig/releases/latest).
-
-Still could not fulfill you feature wish or something is not working? Be invited to create an issue [here](https://github.com/Trinitou/xjadeo_video_sync_for_bitwig/issues)!
+Install XJadeo 0.8.15+, launch it with the included OS launcher, add **XJadeo → XJadeo Video Sync** under **Dashboard → Settings → Controllers**, then set the absolute video **Path** and source **Frame Rate** in the Studio I/O panel. Press **Flush!** if XJadeo was started after Bitwig.

@@ -1,45 +1,47 @@
-# Changes in 0.3
+# Changelog
 
-## Added
+## 0.4.0 — Bitwig Studio 6 update
 
-- documentation on how to use the script on Linux
-- new *Frame Rate* setting offers a set of common frame rates + a *Custom* option 
-  - the old *FPS* setting should be transferred over to the new frame rate options after updating from older versions of the script
+### Added
 
-# Changes in 0.2
+- Bitwig Studio 6.x compatibility using Controller API 18
+- verified support for Bitwig Studio 6.1 Beta 4 and XJadeo 0.8.15
+- Russian setup and usage guide
+- macOS launcher and automatic XJadeo discovery on Windows
+- one-click automatic installers for Windows, macOS, and Linux
+- automated controller-script tests and reproducible ZIP build
 
-## Added
+### Fixed
 
-- new project-specific timing settings [#2]
-  - *Offset (h)*, *Offset (min)*, *Offset (s)* for video time offset
-  - *Loop* check box for looped video playback
-- new controller script setting
-    - *Time display* allows to activate a *Timecode* or *Frame number* text overlay on top of the video
-- link to the [github releases page](https://github.com/Trinitou/xjadeo_video_sync_for_bitwig/releases) ans [issues](https://github.com/Trinitou/xjadeo_video_sync_for_bitwig/issues) in the help doc
+- removed the unsupported `/jadeo/frame_rate` OSC message; frame rate is now used only to convert Bitwig seconds to XJadeo frames
+- frame position and offset are resent when the selected frame rate changes
+- fixed the missing call that prevented **Flush!** from invalidating the OSD state
+- fixed the invalid OSD mode sent when the controller exits
+- fixed asymmetric rounding for negative sub-frame offsets
+- fixed an implicit global `frameRate` variable
+- increased the maximum video path length from 256 to 1024 characters
+- reduced redundant OSC messages
 
-# Changes in 0.1.1
+## 0.3.0
 
-## Added
+### Added
 
-- this changelog
-- LICENSE is now included into release zip automatically.
+- Linux setup documentation
+- common frame-rate presets and a custom option
+- migration of the legacy **FPS** project setting
 
-## Changed
+## 0.2.0
 
-- consistently call it 'XJadeo' instead of 'xjadeo' or 'xJadeo'
+### Added
 
-# Changes in 0.1
+- project offset and loop settings
+- timecode/frame-number overlay preference
 
-## Added
+## 0.1.1
 
-### Initial Bitwig Studio controller script
-  - vendor: XJadeo
-  - name: XJadeo Video Sync
-  - connects to an XJadeo instance opened in OSC remote control mode on port `12345`.
-  - Studio I/O panel settings
-    - An absolute video file path and frame rate can be defined per project which then will be played back by XJadeo.
-    - *Flush!* button: (re-)send all settings to an open XJadeo window
-  - Controller script preferences
-    - *(?)* button opens the help HTML
-    - *Keep on top* checkbox: makes the XJadeo window stay on top of all other windows
-    - *Flush!* button: (re-)send all settings to an open XJadeo window
+- added changelog and license to the release
+- normalized XJadeo naming
+
+## 0.1.0
+
+- initial controller script using XJadeo OSC on UDP port `12345`

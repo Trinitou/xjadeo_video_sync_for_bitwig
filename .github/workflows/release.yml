@@ -11,22 +11,20 @@ jobs:
     name: Release
     runs-on: ubuntu-latest
     steps:
-      - name: Install pandoc
-        run: |
-          sudo apt install pandoc
-      - uses: actions/checkout@v6
-      - name: Build HTML Doc
-        run: |
-          mkdir -p target
-          pandoc -f markdown -t html Changelog.md -o target/changelog.html --metadata title="Changelog" --shift-heading-level-by=1 --css=doc/resource/help.css --standalone --embed-resources
-          pandoc -f markdown -t html doc/help.md -o "target/XJadeo Video Sync.html" --metadata pagetitle="XJadeo Video Sync" --resource-path=doc --css=resource/help.css --standalone --embed-resources
-      - name: Copy scripts
-        run: |
-          cp -a src/. target
-      - name: Show target files
-        run: |
-          ls -l target
-      - uses: actions/upload-artifact@v7
+      - uses: actions/checkout@v4
+      - name: Test controller script
+        run: node tests/xjadeo-video-sync.test.js
+      - name: Build release
+        shell: pwsh
+        run: ./scripts/build.ps1
+      - uses: actions/upload-artifact@v4
         with:
-          name: XJadeo_Video_Sync
-          path: target
+          name: XJadeo_Video_Sync_Bitwig_6_1_0.4.0
+          path: dist/XJadeo_Video_Sync_Bitwig_6_1_0.4.0.zip
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/XJadeo_Video_Sync_Bitwig_6_1_0.4.0.zip
+          draft: false
+          prerelease: false
