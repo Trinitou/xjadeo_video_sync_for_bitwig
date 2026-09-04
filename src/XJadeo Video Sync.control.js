@@ -110,7 +110,7 @@ function updateLoop(loop) {
 
 function invalidateAll() {
    invalidateLastOnTopState();
-   invalidateLastTextDisplaySettings
+   invalidateLastTextDisplaySettings();
    invalidateLastVideoPath();
    invalidateLastFrame();
    invalidateLastFrameOffset();
@@ -205,8 +205,9 @@ function flush() {
    handleLegacyFrameRateSetting();
    const useCustomFramerate = frameRateSetting.get() === customFrameRateOption;
    useCustomFramerate ? customFrameRateSetting.show() : customFrameRateSetting.hide();
-   frameRate = useCustomFramerate ? customFrameRateSetting.getRaw() : frameRateSetting.get();
-   oscConnection.sendMessage("/jadeo/frame_rate", frameRate);
+   // Frame rate is used client-side only to convert seconds to frame numbers.
+   // XJadeo derives FPS from the video container; it has no /jadeo/frame_rate command.
+   var frameRate = useCustomFramerate ? customFrameRateSetting.getRaw() : frameRateSetting.get();
 
    if (updateVideo(pathSetting.get())) {
       invalidateLastFrame();
@@ -214,12 +215,12 @@ function flush() {
    }
 
    const offsetSeconds = offsetSecondsSetting.getRaw() + 60 * offsetMinutesSetting.getRaw() + 3600 * offsetHoursSetting.getRaw();
-   updateFrameOffset(Math.floor(offsetSeconds * frameRate));
+   updateFrameOffset(Math.round(offsetSeconds * frameRate));
    updateFrame(Math.floor(pos.get() * frameRate));
    updateLoop(loopSetting.get() === "On");
 }
 
 function exit() {
    updateVideo("");
-   updateTextDisplaySettings("");
+   updateTextDisplaySettings("Off");
 }
