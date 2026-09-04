@@ -222,5 +222,5 @@ function flush() {
 
 function exit() {
    updateVideo("");
-   updateTextDisplaySettings("");
+   updateTextDisplaySettings("Off");
 }
