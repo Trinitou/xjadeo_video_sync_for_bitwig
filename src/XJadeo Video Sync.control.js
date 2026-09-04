@@ -215,7 +215,7 @@ function flush() {
    }
 
    const offsetSeconds = offsetSecondsSetting.getRaw() + 60 * offsetMinutesSetting.getRaw() + 3600 * offsetHoursSetting.getRaw();
-   updateFrameOffset(Math.floor(offsetSeconds * frameRate));
+   updateFrameOffset(Math.round(offsetSeconds * frameRate));
    updateFrame(Math.floor(pos.get() * frameRate));
    updateLoop(loopSetting.get() === "On");
 }
