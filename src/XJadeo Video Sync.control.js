@@ -205,8 +205,9 @@ function flush() {
    handleLegacyFrameRateSetting();
    const useCustomFramerate = frameRateSetting.get() === customFrameRateOption;
    useCustomFramerate ? customFrameRateSetting.show() : customFrameRateSetting.hide();
-   frameRate = useCustomFramerate ? customFrameRateSetting.getRaw() : frameRateSetting.get();
-   oscConnection.sendMessage("/jadeo/frame_rate", frameRate);
+   // Frame rate is used client-side only to convert seconds to frame numbers.
+   // XJadeo derives FPS from the video container; it has no /jadeo/frame_rate command.
+   var frameRate = useCustomFramerate ? customFrameRateSetting.getRaw() : frameRateSetting.get();
 
    if (updateVideo(pathSetting.get())) {
       invalidateLastFrame();
