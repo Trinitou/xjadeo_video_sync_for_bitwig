@@ -110,7 +110,7 @@ function updateLoop(loop) {
 
 function invalidateAll() {
    invalidateLastOnTopState();
-   invalidateLastTextDisplaySettings
+   invalidateLastTextDisplaySettings();
    invalidateLastVideoPath();
    invalidateLastFrame();
    invalidateLastFrameOffset();
