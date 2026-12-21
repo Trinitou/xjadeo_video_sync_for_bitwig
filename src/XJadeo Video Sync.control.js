@@ -96,6 +96,29 @@ function updateFrameOffset(frameOffset) {
    }
 }
 
+var lastFrameRate;
+function invalidateLastFrameRate() {
+   lastFrameRate = null;
+}
+function updateFrameRate(frameRate) {
+   if (frameRate === lastFrameRate)
+      return;
+   oscConnection.sendMessage("/jadeo/frame_rate", frameRate);
+   lastFrameRate = frameRate;
+   host.println("Sent frame rate: " + frameRate);
+}
+
+var lastCustomFrameRateVisible;
+function invalidateLastCustomFrameRateVisibility() {
+   lastCustomFrameRateVisible = null;
+}
+function updateCustomFrameRateVisibility(visible) {
+   if (visible === lastCustomFrameRateVisible)
+      return;
+   visible ? customFrameRateSetting.show() : customFrameRateSetting.hide();
+   lastCustomFrameRateVisible = visible;
+}
+
 var lastLoopState;
 function invalidateLastLoopState() {
    lastLoopState = null;
@@ -110,11 +133,14 @@ function updateLoop(loop) {
 
 function invalidateAll() {
    invalidateLastOnTopState();
-   invalidateLastTextDisplaySettings
+   invalidateLastTextDisplaySettings();
    invalidateLastVideoPath();
    invalidateLastFrame();
    invalidateLastFrameOffset();
    invalidateLastLoopState();
+   invalidateLastFrameRate();
+   invalidateLastCustomFrameRateVisibility();
+   invalidateLegacyFrameRateSetting();
 }
 
 var onTopSetting;
@@ -133,8 +159,15 @@ const frameRateOptions = ["23.976", "24", "25", "29.97", "30", "50", "59.94", "6
 
 var legacyFrameRateSetting;
 const legacyFrameRateDefault = 24;
+var legacyFrameRateSettingChanged = true; // set by value observer, so the migration only runs when needed instead of on every flush
+function invalidateLegacyFrameRateSetting() {
+   legacyFrameRateSettingChanged = true;
+}
 function handleLegacyFrameRateSetting()
 {
+   if (!legacyFrameRateSettingChanged)
+      return;
+   legacyFrameRateSettingChanged = false;
    legacyFrameRateSetting.hide(); // always hidden. Use .show() for debugging if necessary
    const legacyFrameRate = legacyFrameRateSetting.getRaw();
    if (legacyFrameRate !== legacyFrameRateDefault && legacyFrameRate !== 0)
@@ -164,6 +197,9 @@ function init() {
 
    legacyFrameRateSetting = docState.getNumberSetting("FPS", "File", 24, 60, 0.01, "", legacyFrameRateDefault);
    legacyFrameRateSetting.markInterested();
+   legacyFrameRateSetting.addValueObserver(function () {
+      invalidateLegacyFrameRateSetting();
+   });
 
    frameRateSetting = docState.getEnumSetting("Frame Rate", "File", frameRateOptions, "24");
    frameRateSetting.markInterested();
@@ -204,14 +240,16 @@ function flush() {
 
    handleLegacyFrameRateSetting();
    const useCustomFramerate = frameRateSetting.get() === customFrameRateOption;
-   useCustomFramerate ? customFrameRateSetting.show() : customFrameRateSetting.hide();
    frameRate = useCustomFramerate ? customFrameRateSetting.getRaw() : frameRateSetting.get();
-   oscConnection.sendMessage("/jadeo/frame_rate", frameRate);
 
    if (updateVideo(pathSetting.get())) {
       invalidateLastFrame();
       invalidateLastFrameOffset();
+      invalidateLastFrameRate(); // re-send the frame rate after (re)loading a video
+      invalidateLastCustomFrameRateVisibility(); // video change usually means a project switch
    }
+   updateCustomFrameRateVisibility(useCustomFramerate);
+   updateFrameRate(frameRate);
 
    const offsetSeconds = offsetSecondsSetting.getRaw() + 60 * offsetMinutesSetting.getRaw() + 3600 * offsetHoursSetting.getRaw();
    updateFrameOffset(Math.floor(offsetSeconds * frameRate));
